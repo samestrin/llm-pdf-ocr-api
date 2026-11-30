@@ -709,6 +709,99 @@ def test_at_1600_px_the_content_is_76rem_wide_under_a_56_px_sticky_bar(live_serv
     assert page.locator("header.app-bar").evaluate("(h) => h.getBoundingClientRect().top") == 0
 
 
+_STYLE = """(el) => { const s = getComputedStyle(el); return {
+  size: s.fontSize, weight: s.fontWeight, line: s.lineHeight, color: s.color,
+  background: s.backgroundColor, margin: s.margin }; }"""
+
+
+def test_the_app_name_is_22_px_bold_with_the_tight_line_height(live_server, page):
+    page.set_viewport_size({"width": 1600, "height": 900})
+    page.goto(live_server + "/")
+
+    brand = page.locator(".app-brand").evaluate(_STYLE)
+    # The shell's --text-xl, --weight-bold, --leading-tight (22 x 1.25).
+    assert (brand["size"], brand["weight"], brand["line"]) == ("22px", "650", "27.5px")
+
+
+@pytest.mark.parametrize(
+    ("scheme", "accent", "subtle"),
+    [
+        ("light", "rgb(109, 40, 217)", "rgb(241, 236, 253)"),  # #6d28d9 on #f1ecfd
+        ("dark", "rgb(196, 181, 253)", "rgb(42, 33, 64)"),  # #c4b5fd on #2a2140
+    ],
+)
+def test_the_active_nav_link_is_accent_on_the_subtle_accent(
+    live_server, page, scheme, accent, subtle
+):
+    page.emulate_media(color_scheme=scheme)
+    page.set_viewport_size({"width": 1600, "height": 900})
+    page.goto(live_server + "/")
+
+    current = page.locator(".app-nav a[aria-current='page']").evaluate(_STYLE)
+    assert (current["color"], current["background"]) == (accent, subtle)
+    other = page.locator(".app-nav a:not([aria-current])").evaluate(_STYLE)
+    assert other["background"] == "rgba(0, 0, 0, 0)"
+
+    page.set_viewport_size({"width": 375, "height": 800})
+    page.click("#menu-toggle")
+    current = page.locator(".app-menu a[aria-current='page']").evaluate(_STYLE)
+    assert (current["color"], current["background"]) == (accent, subtle)
+
+
+def test_at_375_px_the_theme_toggle_comes_before_the_menu_button_at_the_right(live_server, page):
+    page.set_viewport_size({"width": 375, "height": 800})
+    page.goto(live_server + "/")
+
+    toggle = page.locator("#theme-toggle").evaluate(_BOX)
+    menu = page.locator("#menu-toggle").evaluate(_BOX)
+    row = page.locator(".app-bar-row").evaluate(
+        "(el) => el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).paddingRight)"
+    )
+    assert toggle[0] + toggle[1] + 8 == menu[0]  # the right group's --space-2 gap
+    assert menu[0] + menu[1] == row
+    _tab_to(page, "theme-toggle")
+    page.keyboard.press("Tab")
+    expect(page.locator("#menu-toggle")).to_be_focused()
+
+
+@pytest.mark.parametrize("width", [1280, 1600])
+def test_the_title_and_tagline_sit_on_one_line_spaced_like_translate(live_server, page, width):
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(live_server + "/")
+
+    title = page.locator("#main-content > :first-child")
+    h1 = title.locator("h1")
+    tagline = title.locator(".tagline")
+    assert (h1.evaluate(_STYLE)["size"], h1.evaluate(_STYLE)["margin"]) == ("22px", "0px")
+    style = tagline.evaluate(_STYLE)
+    assert (style["size"], style["margin"]) == ("16px", "0px")
+    assert style["color"] == "rgb(84, 90, 101)"  # --color-muted
+    # translate: main's 16 px top padding, the title and tagline in one baseline row
+    # 12 px apart, then 12 px to the next block.
+    h1_box = h1.evaluate("(el) => el.getBoundingClientRect().toJSON()")
+    tag_box = tagline.evaluate("(el) => el.getBoundingClientRect().toJSON()")
+    assert h1_box["top"] == 56 + 16
+    assert tag_box["height"] == 24  # one line
+    assert tag_box["left"] == h1_box["right"] + 12
+    title_bottom = title.evaluate("(el) => el.getBoundingClientRect().bottom")
+    next_top = page.locator("#main-content > :first-child ~ :not([hidden])").first.evaluate(
+        "(el) => el.getBoundingClientRect().top"
+    )
+    assert next_top - title_bottom == 12
+
+
+def test_footer_links_are_muted_with_a_3_px_underline_offset(live_server, page):
+    page.goto(live_server + "/")
+
+    for name in ("MIT License", "API"):
+        link = page.locator(".app-footer").get_by_role("link", name=name)
+        style = link.evaluate(
+            """(a) => { const s = getComputedStyle(a); return [s.color, s.textUnderlineOffset,
+              getComputedStyle(a.closest('footer')).color]; }"""
+        )
+        assert style[0] == style[2] and style[1] == "3px", name
+
+
 def test_primary_and_secondary_buttons_are_42_px_tall_with_16_px_text(live_server, page):
     page.set_viewport_size({"width": 1600, "height": 900})
     page.goto(live_server + "/")
@@ -745,10 +838,12 @@ def test_the_page_is_skip_link_header_main_and_footer_in_a_full_height_column(li
     assert shell["minHeight"] and shell["height"] >= 720  # 100vh
     assert shell["grow"] == "1" and shell["tabindex"] == "-1"
 
-    first = page.locator("#main-content > :first-child")
+    # main opens with the title block: the h1, then the tagline.
+    title = page.locator("#main-content > :first-child.title-block")
+    first = title.locator("> :first-child")
     assert first.evaluate("(el) => el.tagName") == "H1"
     expect(first).to_have_text("PDF OCR")
-    expect(page.locator("#main-content > :nth-child(2)")).to_have_text(
+    expect(title.locator("> :nth-child(2)")).to_have_text(
         "Self-hosted service that turns PDFs, scanned or not, into clean text."
     )
     assert page.locator("h1").count() == 1
