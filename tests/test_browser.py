@@ -838,10 +838,12 @@ def test_the_page_is_skip_link_header_main_and_footer_in_a_full_height_column(li
     assert shell["minHeight"] and shell["height"] >= 720  # 100vh
     assert shell["grow"] == "1" and shell["tabindex"] == "-1"
 
-    first = page.locator("#main-content > :first-child")
+    # main opens with the title block: the h1, then the tagline.
+    title = page.locator("#main-content > :first-child.title-block")
+    first = title.locator("> :first-child")
     assert first.evaluate("(el) => el.tagName") == "H1"
     expect(first).to_have_text("PDF OCR")
-    expect(page.locator("#main-content > :nth-child(2)")).to_have_text(
+    expect(title.locator("> :nth-child(2)")).to_have_text(
         "Self-hosted service that turns PDFs, scanned or not, into clean text."
     )
     assert page.locator("h1").count() == 1

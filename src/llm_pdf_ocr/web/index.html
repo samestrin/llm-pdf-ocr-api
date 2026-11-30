@@ -30,25 +30,29 @@
           <a href="/" aria-current="page">Extract</a>
           <a href="/docs">API reference</a>
         </nav>
-        <button id="menu-toggle" class="secondary menu-toggle" type="button"
-          aria-label="Menu" aria-controls="app-menu" aria-expanded="false">
-          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <rect x="2" y="3" width="12" height="2" rx="1"/>
-            <rect x="2" y="7" width="12" height="2" rx="1"/>
-            <rect x="2" y="11" width="12" height="2" rx="1"/>
-          </svg>
-        </button>
+        <div class="app-bar-actions">
+          <button id="theme-toggle" class="theme-toggle" type="button">Dark theme</button>
+          <button id="menu-toggle" class="secondary menu-toggle" type="button"
+            aria-label="Menu" aria-controls="app-menu" aria-expanded="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <rect x="2" y="3" width="12" height="2" rx="1"/>
+              <rect x="2" y="7" width="12" height="2" rx="1"/>
+              <rect x="2" y="11" width="12" height="2" rx="1"/>
+            </svg>
+          </button>
+        </div>
         <nav id="app-menu" class="app-menu" aria-label="Main" hidden>
           <a href="/" aria-current="page">Extract</a>
           <a href="/docs">API reference</a>
         </nav>
-        <button id="theme-toggle" class="theme-toggle" type="button">Dark theme</button>
       </div>
     </header>
 
     <main id="main-content" tabindex="-1">
-      <h1>PDF OCR</h1>
-      <p class="tagline">Self-hosted service that turns PDFs, scanned or not, into clean text.</p>
+      <div class="title-block">
+        <h1>PDF OCR</h1>
+        <p class="tagline">Self-hosted service that turns PDFs, scanned or not, into clean text.</p>
+      </div>
 
       <section id="key-panel" class="panel key-panel" aria-label="Model access" hidden>
         <p id="notice" class="notice" hidden></p>
