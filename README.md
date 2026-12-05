@@ -237,7 +237,10 @@ uv run ruff check . && uv run ruff format --check .
 uv run python docs/make_screenshots.py
 uv run python docs/make_demo_gif.py    # the README demo GIF, a real session (needs Tesseract)
 uv run python tests/fixtures/make_fixtures.py
+npm ci && npx playwright install chromium && npm run test:e2e   # the shared demo-shell list
 ```
+
+`npm run test:e2e` checks the page against `e2e/shell-spec.ts`, the measured demo-shell list shared unchanged with the owner's other demo apps, at 375, 1280, 1600 and 2000 px in both themes; it starts the app itself with `uv run uvicorn`. Do not edit `e2e/shell-spec.ts` here: change it in every app at once, or not at all.
 
 The tests that read scanned pages need Tesseract installed. Contributions are welcome: fork the repository and open a pull request.
 

@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Add new entries under Unr
 
 ### Fixed
 
+- Web page: the header bar's and the footer's rows were 1248 px wide from 1280 px up, so `PDF OCR`, the theme button and the footer text sat 16 px further out than the content below them and than the other demo apps. Both rows are now the content's 1216 px box with their 16 px padding inside it (at 1600 px the name and the copyright start at x = 208). The title row now leaves 16 px above the **Model access** panel (was 12), and the theme button never wraps. A new Playwright test (`npm run test:e2e`, run in CI) checks the page against `e2e/shell-spec.ts`, the measured demo-shell list copied unchanged from PDF Chat, at 375, 1280, 1600 and 2000 px in both themes.
 - A demo code whose budget was spent was shown as a transient rate limit ("the provider is limiting requests for this key; try again in a minute"), so a visitor kept retrying a dead code. The demo gateway (litellm) answers HTTP 429 both for a spent budget and for an rpm/tpm limit; a vision read with a demo code now tells the two apart by litellm's budget markers (the `budget_exceeded` error type, or "Budget has been exceeded" in the message, case-insensitive). A spent budget is answered "this demo code is used up or expired"; an rpm/tpm limit keeps the rate-limited wording, and a numeric `Retry-After` from the provider is passed through as a response header. The gateway's error body is never shown or logged, and reads with a visitor's own key or the operator's own backend are unchanged.
 
 ### Changed

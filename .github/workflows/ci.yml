@@ -36,6 +36,22 @@ jobs:
       - name: Tests with 80% coverage gate
         run: uv run pytest
 
+  # The page against the shared demo-shell list (e2e/shell-spec.ts), 4 widths x 2 themes.
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: The shell list holds at every width and theme
+        run: npm run test:e2e
+
   docker:
     runs-on: ubuntu-latest
     steps:
