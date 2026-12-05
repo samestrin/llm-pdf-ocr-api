@@ -168,3 +168,8 @@ cython_debug/
 
 # the demo GIF's frames: docs/make_demo_gif.py writes them, only the GIF is committed
 docs/demo-frame-*.png
+
+# the e2e harness (package.json): its packages and reports
+node_modules/
+test-results/
+playwright-report/

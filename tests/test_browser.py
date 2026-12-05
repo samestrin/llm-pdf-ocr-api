@@ -686,10 +686,12 @@ def test_at_1600_px_the_content_is_76rem_wide_under_a_56_px_sticky_bar(live_serv
     bar = page.locator("header.app-bar")
     assert bar.evaluate(_BOX) == [0, 1600, 56]
     assert bar.evaluate("(h) => getComputedStyle(h).position") == "sticky"
-    # The bar's own row lines up with the content below it.
-    assert page.locator(".app-brand").evaluate(_BOX)[0] == left
+    # The bar's own row is the content's 1216 px box, its 16 px padding inside, so the
+    # name and the toggle sit 16 px in from the content edges (the shell list, EST-10789).
+    assert page.locator(".app-bar-row").evaluate(_BOX)[:2] == [left, width]
+    assert page.locator(".app-brand").evaluate(_BOX)[0] == left + 16
     toggle = page.locator("#theme-toggle").evaluate(_BOX)
-    assert toggle[0] + toggle[1] == left + width and toggle[2] == 42
+    assert toggle[0] + toggle[1] == left + width - 16 and toggle[2] == 42
 
     nav = page.locator("header nav.app-nav")
     expect(nav).to_be_visible()
@@ -776,8 +778,8 @@ def test_the_title_and_tagline_sit_on_one_line_spaced_like_translate(live_server
     style = tagline.evaluate(_STYLE)
     assert (style["size"], style["margin"]) == ("16px", "0px")
     assert style["color"] == "rgb(84, 90, 101)"  # --color-muted
-    # translate: main's 16 px top padding, the title and tagline in one baseline row
-    # 12 px apart, then 12 px to the next block.
+    # main's 16 px top padding, the title and tagline in one baseline row 12 px apart,
+    # then 16 px to the next block (the shell list, EST-10789).
     h1_box = h1.evaluate("(el) => el.getBoundingClientRect().toJSON()")
     tag_box = tagline.evaluate("(el) => el.getBoundingClientRect().toJSON()")
     assert h1_box["top"] == 56 + 16
@@ -787,7 +789,7 @@ def test_the_title_and_tagline_sit_on_one_line_spaced_like_translate(live_server
     next_top = page.locator("#main-content > :first-child ~ :not([hidden])").first.evaluate(
         "(el) => el.getBoundingClientRect().top"
     )
-    assert next_top - title_bottom == 12
+    assert next_top - title_bottom == 16
 
 
 def test_footer_links_are_muted_with_a_3_px_underline_offset(live_server, page):
@@ -865,7 +867,9 @@ def test_the_footer_is_a_links_row_that_stacks_on_a_phone(live_server, page):
           return {
             display: s.display,
             justify: s.justifyContent,
-            contentWidth: el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+            left: el.getBoundingClientRect().left,
+            width: el.getBoundingClientRect().width,
+            copyLeft: copy.left,
             copyLeftOfNav: copy.right <= nav.left,
             borderTop: getComputedStyle(el.parentElement).borderTopWidth,
             linkColor: getComputedStyle(link).color,
@@ -874,7 +878,9 @@ def test_the_footer_is_a_links_row_that_stacks_on_a_phone(live_server, page):
         }"""
     )
     assert wide["display"] == "flex" and wide["justify"] == "space-between"
-    assert wide["contentWidth"] == 1216  # 76rem, the shared content width
+    # The row is the content's 1216 px box (76rem), its 16 px padding inside it.
+    assert (wide["left"], wide["width"]) == ((1600 - 1216) / 2, 1216)
+    assert wide["copyLeft"] == wide["left"] + 16
     assert wide["copyLeftOfNav"] and wide["borderTop"] == "1px"
     assert wide["linkColor"] == wide["footerColor"]  # links inherit the muted colour
 
