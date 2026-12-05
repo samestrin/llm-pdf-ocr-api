@@ -1,0 +1,12 @@
+{
+  "name": "llm-pdf-ocr-api-e2e",
+  "private": true,
+  "description": "The shared demo-shell list (e2e/shell-spec.ts) checked against the web page with Playwright.",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
