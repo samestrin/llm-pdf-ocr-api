@@ -116,10 +116,22 @@ html {
   overflow-wrap: anywhere;
 }
 
-.app-bar-row,
+/* Main's gutters sit outside --page-max, so its content is --page-max wide. The bar's
+   and the footer's rows are --page-max wide with the gutters inside, so their text starts
+   16 px into the content edge (the shell list, e2e/shell-spec.ts). */
 main {
   width: min(100%, calc(var(--page-max) + 2 * var(--space-4)));
   margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.app-bar-row,
+.app-footer-row {
+  width: min(100%, var(--page-max));
+  margin: 0 auto;
+}
+
+.app-bar-row {
   padding: 0 var(--space-4);
 }
 
@@ -160,7 +172,7 @@ main:focus {
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .tagline {
@@ -345,6 +357,10 @@ button.secondary:disabled {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+.theme-toggle {
+  white-space: nowrap;
 }
 
 .menu-toggle {
@@ -929,8 +945,6 @@ pre {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-3);
-  width: min(100%, calc(var(--page-max) + 2 * var(--space-4)));
-  margin: 0 auto;
   padding: var(--space-4);
 }
 
