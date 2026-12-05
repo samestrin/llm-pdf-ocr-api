@@ -363,6 +363,13 @@ button.secondary:disabled {
   white-space: nowrap;
 }
 
+/* Narrower than the shell list's 375 px, the toggle may wrap so the bar still fits. */
+@media (max-width: 23.4rem) {
+  .theme-toggle {
+    white-space: normal;
+  }
+}
+
 .menu-toggle {
   display: none;
   place-items: center;
