@@ -169,7 +169,7 @@ This service can run as a public demo without spending the operator's money on a
 | OpenAI | `openai` | `gpt-5-nano` | Model name from OpenAI's documentation; not yet checked with a real key. |
 | OpenRouter | `openrouter` | `qwen/qwen3.7-flash` | No speech model (not used here). |
 | Synthetic | `synthetic` | `syn:small:vision` | No embeddings or speech model in its public catalog (neither is used here). |
-| Alibaba (DashScope intl) | `alibaba` | `qwen-vl-plus` | No OpenAI-compatible speech model (not used here); model name from Alibaba's documentation and not yet checked with a real key. |
+| Alibaba (DashScope intl) | `alibaba` | `qwen3.7-plus` | No OpenAI-compatible speech model (not used here); model name from Alibaba's documentation and not yet checked with a real key. |
 | Demo code | `demo` | `demo-vision` | Only when `DEMO_GATEWAY_URL` is set; the gateway holds the provider key. |
 
 This service uses only each preset's vision model. A preset that fails a real-key check is marked as a gap in this table. The page side of the panel is in [The web page](docs/web-page.md); the headers and the route are in [the API reference](docs/api.md).

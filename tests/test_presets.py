@@ -53,7 +53,7 @@ TABLE = {
     "alibaba": (
         "Alibaba (DashScope intl)",
         "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
-        "qwen-vl-plus",
+        "qwen3.7-plus",
     ),
 }
 

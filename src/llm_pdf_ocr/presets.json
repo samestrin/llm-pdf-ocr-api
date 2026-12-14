@@ -22,7 +22,7 @@
     "id": "alibaba",
     "label": "Alibaba (DashScope intl)",
     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
-    "vision_model": "qwen-vl-plus"
+    "vision_model": "qwen3.7-plus"
   },
   {
     "id": "demo",
