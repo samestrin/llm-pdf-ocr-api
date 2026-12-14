@@ -150,7 +150,7 @@ PRESETS = [
     {"id": "openai", "label": "OpenAI", "vision_model": "gpt-5-nano"},
     {"id": "openrouter", "label": "OpenRouter", "vision_model": "qwen/qwen3.7-flash"},
     {"id": "synthetic", "label": "Synthetic", "vision_model": "syn:small:vision"},
-    {"id": "alibaba", "label": "Alibaba (DashScope intl)", "vision_model": "qwen-vl-plus"},
+    {"id": "alibaba", "label": "Alibaba (DashScope intl)", "vision_model": "qwen3.7-plus"},
     {"id": "demo", "label": "Demo code", "vision_model": "demo-vision"},
 ]
 
