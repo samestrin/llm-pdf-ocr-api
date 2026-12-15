@@ -926,6 +926,9 @@ def test_at_375_px_the_menu_button_opens_and_closes_with_the_keyboard(live_serve
     button = page.locator("#menu-toggle")
     expect(button).to_be_visible()
     expect(button).to_have_accessible_name("Menu")
+    # The name is the button's own (visually hidden) text, as in translate, not only an aria-label.
+    assert button.text_content().strip() == "Menu"
+    assert button.get_attribute("aria-label") is None
     menu = page.locator("#" + button.get_attribute("aria-controls"))
     expect(page.locator("header nav.app-nav")).to_be_hidden()
     expect(button).to_have_attribute("aria-expanded", "false")
